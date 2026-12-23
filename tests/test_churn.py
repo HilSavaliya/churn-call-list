@@ -43,3 +43,16 @@ def test_new_customers_get_the_new_customer_reason():
     risky = (df["tenure"] < 6).to_numpy() & (df["Contract"] == "Month-to-month").to_numpy()
     assert any("new customer" in w for w, r in zip(why, risky) if r)
     assert not any(name in w for w in why for name in NOT_A_REASON)
+
+
+def test_reasons_do_not_report_inactive_one_hot_or_nonpositive_terms():
+    # The negative DSL coefficient makes an absent DSL indicator contribute
+    # positively to risk. It must not be described as a feature of a fiber user.
+    X = pd.DataFrame({"InternetService_Fiber optic": [1.] * 30 + [0.] * 30,
+                      "InternetService_DSL": [0.] * 30 + [1.] * 30})
+    y = np.array([1] * 30 + [0] * 30)
+    model = make_model().fit(X, y)
+    why = reasons(model, X)
+    assert why[0] == "fiber internet"
+    assert why[-1] == "no clear positive reason"
+    assert all("DSL" not in label for label in why)

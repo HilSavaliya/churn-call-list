@@ -43,11 +43,33 @@ depends on whether the company is counting customers or revenue.
 pip install -r requirements.txt
 python -m src.evaluate                                  # downloads the data, prints the table above
 python call_list.py customers.csv 100 calls.csv         # top 100 to call, with reasons
-python -m pytest                                        # 2 tests
+python -m pytest                                        # 3 tests
 ```
 
 Each row of `calls.csv` has the customer, their chance of leaving, the monthly revenue at
-risk and a short reason, for example `new customer, fiber internet`.
+risk and a short reason, for example `new customer, fiber internet`. The explanation lists only positive risk contributions from mapped features that are actually present (or meaningful tenure), so it never labels an absent category as present. If no clear positive reason is available, it says so.
+
+## Verified example (fictional customers)
+
+Run the same CLI with six fictional customer rows included in this repository:
+
+```bash
+python call_list.py examples/synthetic_customers.csv 4 demo_calls.csv
+```
+
+Output captured from a local run using the documented public IBM training data (scikit-learn 1.8.0):
+
+```text
+customerID  chance_of_leaving  monthly_revenue_at_risk                                     why
+   DEMO-03               0.62                    63.38            new customer, fiber internet
+   DEMO-01               0.64                    54.18            new customer, fiber internet
+   DEMO-05               0.27                    16.90 shorter tenure, month-to-month contract
+   DEMO-06               0.10                     9.31       fiber internet, paperless billing
+```
+
+The customer IDs and input attributes are synthetic. The scores are model estimates, not actual customer outcomes. Because this list is ranked by monthly revenue at risk, the highest probability does not necessarily appear first.
+
+A separate full evaluation rerun on the 7,043-row public sample reproduced all four call-list counts in the results table (204, 381, 531, 512). Model AUCs can vary slightly by dependency version; the local rerun gave logistic regression ROC AUC 0.845 and gradient boosting 0.844.
 
 ## Limitations
 

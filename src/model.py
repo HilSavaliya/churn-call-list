@@ -32,14 +32,40 @@ def make_model():
 
 
 def reasons(model, X, top=2):
-    """For each customer, the features that pushed their risk up the most, in plain words."""
+    """Show up to `top` positive, present, human-readable reasons for each risk score.
+
+    A zero one-hot feature can have a positive standardized contribution if its
+    coefficient is negative. Naming it as though present is misleading (e.g.
+    reporting DSL for a fiber customer), so inactive flags are not displayed.
+    """
     scaler, lr = model.named_steps["standardscaler"], model.named_steps["logisticregression"]
     push = scaler.transform(X) * lr.coef_[0]
-    usable = np.array([c not in NOT_A_REASON for c in X.columns])
-    push[:, ~usable] = -np.inf
-    names = np.array([PLAIN.get(c, c) for c in X.columns])
+    # Tenure is a continuous feature; zero tenure is meaningful. All other
+    # mapped reason features represent conditions that must actually be present.
+    columns = np.asarray(X.columns)
+    usable = np.array([c in PLAIN and c not in NOT_A_REASON for c in columns])
+    active = (X.to_numpy() > 0) | (columns == "tenure")
+    push[~(usable & active & (push > 0))] = -np.inf
     order = np.argsort(-push, axis=1)[:, :top]
-    return [", ".join(names[row]) for row in order]
+    output = []
+    for i, row in enumerate(order):
+        labels = []
+        for j in row:
+            if not np.isfinite(push[i, j]):
+                continue
+            name = columns[j]
+            if name == "tenure":
+                # Describe the contribution relative to the training mean,
+                # not every customer with a low standardized tenure as "new".
+                if X.iloc[i, j] < scaler.mean_[j]:
+                    name_label = "new customer" if X.iloc[i, j] < 12 else "shorter tenure"
+                else:
+                    name_label = "longer tenure"
+            else:
+                name_label = PLAIN[name]
+            labels.append(name_label)
+        output.append(", ".join(labels) or "no clear positive reason")
+    return output
 
 
 def drivers(model, columns, n=6):
