@@ -7,21 +7,26 @@ import sys
 
 import pandas as pd
 
+from src.csv_safety import safe_csv_text
 from src.data import features, load, target
 from src.model import make_model, reasons
 
 
 def main(customers_csv: str, n: int, out_csv: str):
+    if n < 1:
+        raise ValueError("Number of calls must be a positive integer.")
     train = load()
     model = make_model().fit(features(train), target(train))
 
-    customers = pd.read_csv(customers_csv)
+    customers = pd.read_csv(customers_csv, dtype={"customerID": "string"})
+    if "customerID" not in customers or customers["customerID"].isna().any() or customers["customerID"].str.strip().eq("").any():
+        raise ValueError("Input requires a nonempty customerID for every row.")
     customers["TotalCharges"] = pd.to_numeric(customers["TotalCharges"], errors="coerce").fillna(0.0)
     X = features(customers).reindex(columns=features(train).columns, fill_value=0.0)
 
     risk = model.predict_proba(X)[:, 1]
     calls = pd.DataFrame({
-        "customerID": customers["customerID"],
+        "customerID": customers["customerID"].map(safe_csv_text),
         "chance_of_leaving": risk.round(2),
         "monthly_revenue_at_risk": (risk * customers["MonthlyCharges"]).round(2),
         "why": reasons(model, X),

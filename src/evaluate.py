@@ -18,6 +18,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--budget", type=float, default=0.10, help="share of customers you can call")
     args = ap.parse_args()
+    if not 0 < args.budget <= 1:
+        ap.error("--budget must be greater than 0 and at most 1.")
 
     df = load()
     X, y = features(df), target(df)
