@@ -1,10 +1,13 @@
 # Churn Call List | Customer Retention Analysis
 
-> **Portfolio learning project:** developed with AI assistance. Results below describe the documented dataset experiments, not production performance.
+[![Tests](https://github.com/HilSavaliya/churn-call-list/actions/workflows/tests.yml/badge.svg)](https://github.com/HilSavaliya/churn-call-list/actions/workflows/tests.yml)
+
+> **Portfolio learning project:** developed with AI assistance. [Verified fictional customer example](#verified-example-fictional-customers) · [Reproducible CLI](#the-call-list).
+
+**Verified experiment:** 531 known churners appeared in the 704 model-ranked calls, versus 381 from a contract-and-bill baseline, on the public IBM Telco dataset. This measures prioritization, not customers saved or revenue recovered.
 
 A telecom company can't call every customer who might cancel. Say the team has time
-for 704 calls this month, 10% of the 7,043 customers. This project decides who gets them,
-and says why for each one.
+for 704 calls this month, 10% of the 7,043 customers. This project simulates prioritizing those calls by predicted risk and explains the model's ranking. It does not measure the effect of making a call.
 
 ## Results
 
@@ -42,8 +45,9 @@ depends on whether the company is counting customers or revenue.
 ```bash
 pip install -r requirements.txt
 python -m src.evaluate                                  # downloads the data, prints the table above
-python call_list.py customers.csv 100 calls.csv         # top 100 to call, with reasons
-python -m pytest                                        # 3 tests
+python call_list.py examples/synthetic_customers.csv 4 demo_calls.csv
+python -m pip install pytest                            # optional test dependency
+python -m pytest                                        # includes synthetic tests
 ```
 
 Each row of `calls.csv` has the customer, their chance of leaving, the monthly revenue at
@@ -76,8 +80,13 @@ A separate full evaluation rerun on the 7,043-row public sample reproduced all f
 - It predicts who will leave, not who a call would actually keep. Some people leave whatever
   you say. Finding out who can be persuaded needs a test where some customers get the call
   and others don't (an uplift model), and this dataset has no such test.
-- One company, one snapshot, no dates. A real deployment would retrain every month and check
-  the scores against who actually left.
+- One company, one snapshot, no dates. A real deployment would need time-based validation,
+  monitoring and evaluation against outcomes after outreach.
+- The public dataset includes demographic attributes such as gender and senior citizen status.
+  The model has not been evaluated for fairness or deployment suitability. Do not use it for
+  automated customer decisions without appropriate review.
+- Keep actual customer exports in an ignored `private/` directory. Use the included fictional
+  example for public screenshots or sharing.
 
 Data: IBM's Telco Customer Churn sample, from
 [IBM/telco-customer-churn-on-icp4d](https://github.com/IBM/telco-customer-churn-on-icp4d) (Apache 2.0).

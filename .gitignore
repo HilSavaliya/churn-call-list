@@ -4,3 +4,13 @@ __pycache__/
 data/
 .pytest_cache/
 *.csv
+
+# Local datasets, inputs and generated outputs
+/private/
+/outputs/
+*.joblib
+*.pkl
+.env
+.env.*
+!.env.example
+/customers.csv
