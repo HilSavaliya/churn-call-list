@@ -1,4 +1,6 @@
-# Who should get the retention call?
+# Churn Call List | Customer Retention Analysis
+
+> **Portfolio learning project:** developed with AI assistance. Results below describe the documented dataset experiments, not production performance.
 
 A telecom company can't call every customer who might cancel. Say the team has time
 for 704 calls this month, 10% of the 7,043 customers. This project decides who gets them,
@@ -20,10 +22,10 @@ The last two rows are a real choice, not a winner and a loser. Ranking by revenu
 reaches 19 fewer people but more of the money that walks out the door. Which list is right
 depends on whether the company is counting customers or revenue.
 
-## What I learned
+## Experimental findings
 
 - **Gradient boosting didn't beat logistic regression.** Both scored ROC AUC 0.845
-  (PR AUC 0.656 vs 0.652). I kept the logistic regression because it can explain each
+  (PR AUC 0.656 vs 0.652). The project uses logistic regression because it can explain each
   customer's score, and on 7,000 rows of mostly yes/no columns there isn't much for a
   bigger model to find.
 - **The plain facts tell most of the story.** 47.4% of customers in their first year left,
